@@ -16,10 +16,12 @@ import {
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { getDailySales, getOrders, getMenu, getCustomers } from '@/api';
+import { useStore } from '@/store';
 import type { ApiOrder, ApiMenuItem, DailySalesReport } from '@/api/types';
 
 export default function AdminDashboard() {
   const { t } = useTranslation();
+  const user = useStore((state) => state.user);
 
   const [dailySales, setDailySales] = React.useState<DailySalesReport | null>(null);
   const [recentOrders, setRecentOrders] = React.useState<ApiOrder[]>([]);
@@ -53,7 +55,7 @@ export default function AdminDashboard() {
   return (
     <div className="space-y-8">
       <div>
-        <h2 className="text-3xl font-serif font-bold text-foreground">{t('dashboard.welcome')}</h2>
+        <h2 className="text-3xl font-serif font-bold text-foreground">{t('dashboard.welcome', { name: user?.name })}</h2>
         <p className="text-muted-foreground">{t('dashboard.subtitle')}</p>
       </div>
 

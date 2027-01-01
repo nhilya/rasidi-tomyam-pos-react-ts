@@ -90,119 +90,108 @@ export default function POSInterface() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="text-3xl font-serif font-bold text-foreground">{t('pos.title')}</h2>
           <p className="text-muted-foreground">{t('pos.subtitle')}</p>
         </div>
 
-        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-3 w-full">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 w-full flex-1 min-w-0">
-            <Button
-              variant="default"
-              className="min-h-8 w-full border-border whitespace-normal sm:whitespace-nowrap break-words text-center flex items-center justify-center gap-1"
-              onClick={() => navigate('/take-order')}
-            >
-              <ClipboardList className="w-4 h-4" />
-              {t('pos.takeOrder')}
-            </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button onClick={() => navigate('/take-order')}>
+            <ClipboardList className="w-4 h-4" />
+            {t('pos.takeOrder')}
+          </Button>
 
-            <Button
-              variant="outline"
-              onClick={handleSync}
-              disabled={isSyncing}
-              className="min-h-8 w-full border-border whitespace-normal sm:whitespace-nowrap break-words text-center flex items-center justify-center gap-1"
-            >
-              <RefreshCw className={`w-4 h-4 ${isSyncing ? 'animate-spin' : ''}`} />
-              {isSyncing ? t('pos.syncing') : t('pos.sync')}
-            </Button>
+          <Button variant="outline" onClick={handleSync} disabled={isSyncing}>
+            <RefreshCw className={`w-4 h-4 ${isSyncing ? 'animate-spin' : ''}`} />
+            {isSyncing ? t('pos.syncing') : t('pos.sync')}
+          </Button>
 
-            <Dialog open={isManualOrderOpen} onOpenChange={setIsManualOrderOpen}>
-              <DialogTrigger
-                render={
-                  <Button variant="default" className="min-h-8 w-full whitespace-normal sm:whitespace-nowrap break-words text-center flex items-center justify-center gap-1">
-                    <Plus className="w-4 h-4" />
-                    {t('pos.externalOrder')}
-                  </Button>
-                }
-              />
-              <DialogContent className="sm:max-w-[425px]">
-                <DialogHeader>
-                  <DialogTitle>{t('pos.recordExternal')}</DialogTitle>
-                </DialogHeader>
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    toast.info('External order recording requires item-level data. Use the sync feature for platform orders.');
-                    setIsManualOrderOpen(false);
-                  }}
-                  className="space-y-4 pt-4"
-                >
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium">{t('pos.platform')}</label>
-                    <div className="grid grid-cols-2 gap-2">
-                      <Button
-                        type="button"
-                        variant={manualOrder.platform === 'foodpanda' ? 'default' : 'outline'}
-                        onClick={() => setManualOrder({ ...manualOrder, platform: 'foodpanda' })}
-                        className="w-full"
-                      >
-                        FoodPanda
-                      </Button>
-                      <Button
-                        type="button"
-                        variant={manualOrder.platform === 'shopeefood' ? 'default' : 'outline'}
-                        onClick={() => setManualOrder({ ...manualOrder, platform: 'shopeefood' })}
-                        className="w-full"
-                      >
-                        ShopeeFood
-                      </Button>
-                    </div>
+          <Dialog open={isManualOrderOpen} onOpenChange={setIsManualOrderOpen}>
+            <DialogTrigger
+              render={
+                <Button variant="outline">
+                  <Plus className="w-4 h-4" />
+                  {t('pos.externalOrder')}
+                </Button>
+              }
+            />
+            <DialogContent className="sm:max-w-[425px]">
+              <DialogHeader>
+                <DialogTitle>{t('pos.recordExternal')}</DialogTitle>
+              </DialogHeader>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  toast.info('External order recording requires item-level data. Use the sync feature for platform orders.');
+                  setIsManualOrderOpen(false);
+                }}
+                className="space-y-4 pt-4"
+              >
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">{t('pos.platform')}</label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <Button
+                      type="button"
+                      variant={manualOrder.platform === 'foodpanda' ? 'default' : 'outline'}
+                      onClick={() => setManualOrder({ ...manualOrder, platform: 'foodpanda' })}
+                      className="w-full"
+                    >
+                      FoodPanda
+                    </Button>
+                    <Button
+                      type="button"
+                      variant={manualOrder.platform === 'shopeefood' ? 'default' : 'outline'}
+                      onClick={() => setManualOrder({ ...manualOrder, platform: 'shopeefood' })}
+                      className="w-full"
+                    >
+                      ShopeeFood
+                    </Button>
                   </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium">{t('pos.amount')}</label>
-                    <Input
-                      type="number"
-                      step="0.01"
-                      placeholder="0.00"
-                      value={manualOrder.total}
-                      onChange={(e) => setManualOrder({ ...manualOrder, total: e.target.value })}
-                      required
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium">{t('pos.notes')}</label>
-                    <Input
-                      placeholder={t('pos.notesPlaceholder')}
-                      value={manualOrder.notes}
-                      onChange={(e) => setManualOrder({ ...manualOrder, notes: e.target.value })}
-                    />
-                  </div>
-                  <Button type="submit" className="w-full">{t('pos.record')}</Button>
-                </form>
-              </DialogContent>
-            </Dialog>
-          </div>
-
-          <div className="flex gap-2 w-full lg:w-auto max-w-full lg:max-w-[420px] min-w-0">
-            <div className="relative flex-1 min-w-0">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
-              <Input
-                placeholder={t('pos.search')}
-                className="h-8 w-full pl-10 border border-border bg-white"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
-            </div>
-            <Button variant="outline" size="icon" className="shrink-0 h-8 w-8 p-0 border border-border">
-              <Filter className="w-4 h-4" />
-            </Button>
-          </div>
+                </div>
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">{t('pos.amount')}</label>
+                  <Input
+                    type="number"
+                    step="0.01"
+                    placeholder="0.00"
+                    value={manualOrder.total}
+                    onChange={(e) => setManualOrder({ ...manualOrder, total: e.target.value })}
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">{t('pos.notes')}</label>
+                  <Input
+                    placeholder={t('pos.notesPlaceholder')}
+                    value={manualOrder.notes}
+                    onChange={(e) => setManualOrder({ ...manualOrder, notes: e.target.value })}
+                  />
+                </div>
+                <Button type="submit" className="w-full">{t('pos.record')}</Button>
+              </form>
+            </DialogContent>
+          </Dialog>
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-4">
+          <div className="flex gap-2">
+            <div className="relative flex-1 min-w-0">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <Input
+                placeholder={t('pos.search')}
+                aria-label={t('pos.search')}
+                className="h-8 pl-9 border-border"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </div>
+            <Button variant="outline" size="icon">
+              <Filter className="w-4 h-4" />
+            </Button>
+          </div>
           <Card className="border-border shadow-sm">
             <Table>
               <TableHeader>

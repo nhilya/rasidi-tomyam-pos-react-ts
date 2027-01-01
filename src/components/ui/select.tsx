@@ -82,11 +82,11 @@ const SelectValue = React.forwardRef<
   React.HTMLAttributes<HTMLSpanElement> & {
     placeholder?: string;
   }
->(({ placeholder, ...props }, ref) => {
+>(({ placeholder, children, ...props }, ref) => {
   const context = useSelect();
   return (
     <span ref={ref} {...props}>
-      {context?.value || placeholder}
+      {children ?? (context?.value || placeholder)}
     </span>
   );
 });

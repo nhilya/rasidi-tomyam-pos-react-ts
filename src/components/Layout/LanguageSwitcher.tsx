@@ -1,3 +1,4 @@
+import type React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import {
@@ -8,7 +9,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Languages } from 'lucide-react';
 
-export default function LanguageSwitcher() {
+export default function LanguageSwitcher({ side, align = 'end' }: Pick<React.ComponentProps<typeof DropdownMenuContent>, 'side' | 'align'>) {
   const { i18n } = useTranslation();
 
   const languages = [
@@ -26,7 +27,7 @@ export default function LanguageSwitcher() {
           </Button>
         }
       />
-      <DropdownMenuContent align="end">
+      <DropdownMenuContent side={side} align={align}>
         {languages.map((lang) => (
           <DropdownMenuItem
             key={lang.code}

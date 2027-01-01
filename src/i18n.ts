@@ -76,7 +76,7 @@ const resources = {
         },
       },
       dashboard: {
-        welcome: "Welcome Back, Mom",
+        welcome: "Welcome Back, {{name}}",
         subtitle: "Here's what's happening at the shop today.",
         stats: {
           todaySales: "Today's Sales",
@@ -141,6 +141,9 @@ const resources = {
         subtitle: "Track stock levels and manage supplies.",
         search: "Search items...",
         addItem: "Add Item",
+        categories: "Categories",
+        noItems: "No items yet.",
+        noResults: "No items match your search.",
         stats: {
           totalItems: "Total Items",
           lowStock: "Low Stock Alert",
@@ -379,7 +382,7 @@ const resources = {
         },
       },
       dashboard: {
-        welcome: "Selamat Kembali, Mak",
+        welcome: "Selamat Kembali, {{name}}",
         subtitle: "Ringkasan aktiviti di kedai hari ini.",
         stats: {
           todaySales: "Jualan Hari Ini",
@@ -444,6 +447,9 @@ const resources = {
         subtitle: "Jejaki tahap stok dan urus bekalan.",
         search: "Cari item...",
         addItem: "Tambah Item",
+        categories: "Kategori",
+        noItems: "Belum ada item.",
+        noResults: "Tiada item sepadan dengan carian.",
         stats: {
           totalItems: "Jumlah Item",
           lowStock: "Amaran Stok Rendah",
@@ -677,12 +683,12 @@ const resources = {
         signIn: "เข้าสู่ระบบ",
         roles: {
           boss: "เจ้าของ",
-          super_admin: "ผู้ดูแลระบบสูงสุด (คุณแม่)",
+          super_admin: "ผู้ดูแลระบบสูงสุด",
           staff: "พนักงาน",
         },
       },
       dashboard: {
-        welcome: "ยินดีต้อนรับกลับ คุณแม่",
+        welcome: "ยินดีต้อนรับกลับ {{name}}",
         subtitle: "นี่คือสิ่งที่เกิดขึ้นที่ร้านในวันนี้",
         stats: {
           todaySales: "ยอดขายวันนี้",
@@ -746,6 +752,9 @@ const resources = {
         subtitle: "ติดตามระดับสต็อกและจัดการวัสดุอุปกรณ์",
         search: "ค้นหาสินค้า...",
         addItem: "เพิ่มสินค้า",
+        categories: "หมวดหมู่",
+        noItems: "ยังไม่มีสินค้า",
+        noResults: "ไม่พบสินค้าที่ค้นหา",
         stats: {
           totalItems: "สินค้าทั้งหมด",
           lowStock: "แจ้งเตือนสต็อกต่ำ",

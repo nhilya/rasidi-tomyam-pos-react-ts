@@ -8,7 +8,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 
-export default function ThemeToggle() {
+export default function ThemeToggle({ side, align = 'end' }: Pick<React.ComponentProps<typeof DropdownMenuContent>, 'side' | 'align'>) {
   const [theme, setTheme] = React.useState<'light' | 'dark' | 'system'>(() => {
     const stored = localStorage.getItem('theme') || 'system';
     return stored as 'light' | 'dark' | 'system';
@@ -45,7 +45,7 @@ export default function ThemeToggle() {
           </Button>
         }
       />
-      <DropdownMenuContent align="end">
+      <DropdownMenuContent side={side} align={align}>
         <DropdownMenuItem onClick={() => applyTheme('light')} className={theme === 'light' ? 'bg-accent' : ''}>
           <Sun className="mr-2 h-4 w-4" />
           <span>Light</span>

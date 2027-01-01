@@ -130,7 +130,7 @@ export default function Layout({ children }: LayoutProps) {
           ))}
         </nav>
 
-        <div className="sticky bottom-0 p-4 border-t border-sidebar-border bg-sidebar">
+        <div className="sticky bottom-0 z-30 p-4 border-t border-sidebar-border bg-sidebar">
           <div className={cn(
             "flex items-center gap-3 px-3 py-2 mb-4",
             isSidebarCollapsed && "px-0 justify-center"
@@ -150,16 +150,16 @@ export default function Layout({ children }: LayoutProps) {
             )}
             {!isSidebarCollapsed && (
               <div className="flex gap-2">
-                <ThemeToggle />
-                <LanguageSwitcher />
+                <ThemeToggle side="top" align="start" />
+                <LanguageSwitcher side="top" align="start" />
               </div>
             )}
           </div>
 
           {isSidebarCollapsed && (
             <div className="flex flex-col items-center gap-2 mb-4">
-              <ThemeToggle />
-              <LanguageSwitcher />
+              <ThemeToggle side="top" align="start" />
+              <LanguageSwitcher side="top" align="start" />
             </div>
           )}
 

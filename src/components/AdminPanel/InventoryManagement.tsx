@@ -72,7 +72,7 @@ export default function InventoryManagement() {
   };
 
   const handleAddItem = async () => {
-    if (!form.name || !form.price || !form.stock || !form.min_stock) {
+    if (!form.name || !form.menu_category_id || !form.price || !form.stock || !form.min_stock) {
       toast.error(t('expenses.fillRequired'));
       return;
     }
@@ -122,32 +122,26 @@ export default function InventoryManagement() {
     }
   };
 
+  const lowStockCount = menu.filter(i => i.is_low_stock).length;
+  const outOfStockCount = menu.filter(i => i.stock === 0).length;
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="text-3xl font-serif font-bold text-foreground">{t('inventory.title')}</h2>
           <p className="text-muted-foreground">{t('inventory.subtitle')}</p>
         </div>
-        <div className="flex gap-2 w-full md:w-auto">
-          <div className="relative flex-1 md:w-64">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
-            <Input
-              placeholder={t('inventory.search')}
-              className="h-8 pl-10"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
-          </div>
+        <div className="flex flex-wrap items-center gap-2">
           {can('create-menu') && (
             <Button variant="outline" onClick={() => setIsCatOpen(true)}>
-              <Tag className="w-4 h-4 mr-2" />
-              Categories
+              <Tag className="w-4 h-4" />
+              {t('inventory.categories')}
             </Button>
           )}
           {can('create-menu') && (
-            <Button variant="default" onClick={() => { setForm(EMPTY_FORM); setIsAddOpen(true); }}>
-              <Plus className="w-4 h-4 mr-2" />
+            <Button variant="default" onClick={() => { setForm({ ...EMPTY_FORM, menu_category_id: categories[0]?.id ?? 0 }); setIsAddOpen(true); }}>
+              <Plus className="w-4 h-4" />
               {t('inventory.addItem')}
             </Button>
           )}
@@ -192,7 +186,9 @@ export default function InventoryManagement() {
                       onValueChange={v => setForm({ ...form, menu_category_id: Number(v) })}
                     >
                       <SelectTrigger>
-                        <SelectValue placeholder="Select category" />
+                        <SelectValue>
+                          {categories.find(c => c.id === form.menu_category_id)?.name ?? 'Select category'}
+                        </SelectValue>
                       </SelectTrigger>
                       <SelectContent>
                         {categories.map(cat => (
@@ -253,8 +249,8 @@ export default function InventoryManagement() {
             <CardTitle className="text-sm font-medium text-muted-foreground">{t('inventory.stats.lowStock')}</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-red-600">
-              {loading ? '—' : menu.filter(i => i.is_low_stock).length}
+            <div className={`text-2xl font-bold ${lowStockCount > 0 ? 'text-red-600' : 'text-muted-foreground'}`}>
+              {loading ? '—' : lowStockCount}
             </div>
           </CardContent>
         </Card>
@@ -263,69 +259,87 @@ export default function InventoryManagement() {
             <CardTitle className="text-sm font-medium text-muted-foreground">{t('inventory.stats.outOfStock')}</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-muted-foreground">
-              {loading ? '—' : menu.filter(i => i.stock === 0).length}
+            <div className={`text-2xl font-bold ${outOfStockCount > 0 ? 'text-red-600' : 'text-muted-foreground'}`}>
+              {loading ? '—' : outOfStockCount}
             </div>
           </CardContent>
         </Card>
       </div>
 
-      <Card className="border-border shadow-sm">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>{t('inventory.table.name')}</TableHead>
-              <TableHead>{t('inventory.table.category')}</TableHead>
-              <TableHead>{t('inventory.table.stock')}</TableHead>
-              <TableHead>{t('inventory.table.minLevel')}</TableHead>
-              <TableHead>{t('inventory.table.status')}</TableHead>
-              <TableHead className="text-right">{t('pos.actions')}</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {loading ? (
+      <div className="space-y-4">
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+          <Input
+            placeholder={t('inventory.search')}
+            aria-label={t('inventory.search')}
+            className="h-8 pl-9 border-border"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+          />
+        </div>
+        <Card className="border-border shadow-sm">
+          <Table>
+            <TableHeader>
               <TableRow>
-                <TableCell colSpan={6} className="h-32 text-center text-muted-foreground">
-                  <Loader2 className="w-5 h-5 animate-spin mx-auto" />
-                </TableCell>
+                <TableHead>{t('inventory.table.name')}</TableHead>
+                <TableHead>{t('inventory.table.category')}</TableHead>
+                <TableHead>{t('inventory.table.stock')}</TableHead>
+                <TableHead>{t('inventory.table.minLevel')}</TableHead>
+                <TableHead>{t('inventory.table.status')}</TableHead>
+                <TableHead className="text-right">{t('pos.actions')}</TableHead>
               </TableRow>
-            ) : (
-              filteredItems.map((item) => (
-                <TableRow key={item.id}>
-                  <TableCell className="font-medium">{item.name}</TableCell>
-                  <TableCell className="capitalize">{item.category.name}</TableCell>
-                  <TableCell>
-                    <span className={item.is_low_stock ? 'text-red-600 font-bold' : ''}>
-                      {t('inventory.units', { count: item.stock })}
-                    </span>
-                  </TableCell>
-                  <TableCell className="text-muted-foreground">
-                    {t('inventory.units', { count: item.min_stock })}
-                  </TableCell>
-                  <TableCell>
-                    {item.stock === 0 ? (
-                      <Badge variant="destructive">{t('inventory.status.outOfStock')}</Badge>
-                    ) : item.is_low_stock ? (
-                      <Badge variant="outline" className="bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-900">
-                        {t('inventory.status.lowStock')}
-                      </Badge>
-                    ) : (
-                      <Badge variant="outline" className="bg-green-50 dark:bg-green-950/30 text-green-700 dark:text-green-400 border-green-200 dark:border-green-900">
-                        {t('inventory.status.healthy')}
-                      </Badge>
-                    )}
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <Button variant="ghost" size="sm" onClick={() => handleRestock(item)}>
-                      {t('dashboard.restock')}
-                    </Button>
+            </TableHeader>
+            <TableBody>
+              {loading ? (
+                <TableRow>
+                  <TableCell colSpan={6} className="h-32 text-center text-muted-foreground">
+                    <Loader2 className="w-5 h-5 animate-spin mx-auto" />
                   </TableCell>
                 </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
-      </Card>
+              ) : filteredItems.length === 0 ? (
+                <TableRow>
+                  <TableCell colSpan={6} className="h-32 text-center text-muted-foreground">
+                    {t(menu.length === 0 ? 'inventory.noItems' : 'inventory.noResults')}
+                  </TableCell>
+                </TableRow>
+              ) : (
+                filteredItems.map((item) => (
+                  <TableRow key={item.id}>
+                    <TableCell className="font-medium">{item.name}</TableCell>
+                    <TableCell className="capitalize">{item.category.name}</TableCell>
+                    <TableCell>
+                      <span className={item.is_low_stock ? 'text-red-600 font-bold' : ''}>
+                        {t('inventory.units', { count: item.stock })}
+                      </span>
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">
+                      {t('inventory.units', { count: item.min_stock })}
+                    </TableCell>
+                    <TableCell>
+                      {item.stock === 0 ? (
+                        <Badge variant="destructive">{t('inventory.status.outOfStock')}</Badge>
+                      ) : item.is_low_stock ? (
+                        <Badge variant="outline" className="bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-900">
+                          {t('inventory.status.lowStock')}
+                        </Badge>
+                      ) : (
+                        <Badge variant="outline" className="bg-green-50 dark:bg-green-950/30 text-green-700 dark:text-green-400 border-green-200 dark:border-green-900">
+                          {t('inventory.status.healthy')}
+                        </Badge>
+                      )}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <Button variant="ghost" size="sm" className="-mr-2.5" onClick={() => handleRestock(item)}>
+                        {t('dashboard.restock')}
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </Card>
+      </div>
 
       {/* Category management dialog */}
       <Dialog open={isCatOpen} onOpenChange={setIsCatOpen}>

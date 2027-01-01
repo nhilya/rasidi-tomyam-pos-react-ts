@@ -55,8 +55,9 @@ const DropdownMenuContent = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement> & {
     align?: 'start' | 'center' | 'end';
+    side?: 'top' | 'bottom';
   }
->(({ className, align = 'start', ...props }, ref) => {
+>(({ className, align = 'start', side = 'bottom', ...props }, ref) => {
   const { isOpen, setIsOpen } = useDropdown();
 
   if (!isOpen) return null;
@@ -70,7 +71,8 @@ const DropdownMenuContent = React.forwardRef<
       <div
         ref={ref}
         className={cn(
-          'absolute top-full z-50 min-w-[200px] mt-1 rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md',
+          'absolute z-50 min-w-[200px] rounded-md border border-border bg-popover p-1 text-popover-foreground shadow-md',
+          side === 'top' ? 'bottom-full mb-1' : 'top-full mt-1',
           align === 'end' && 'right-0',
           align === 'center' && 'left-1/2 -translate-x-1/2',
           align === 'start' && 'left-0',
